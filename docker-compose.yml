@@ -1,0 +1,29 @@
+# Runs the connector behind Caddy, which gets and renews the HTTPS certificate by itself.
+# Needs a .env file next to this one (see .env.example), including DOMAIN.
+services:
+  fitbit-mcp:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    expose:
+      - "8080"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - fitbit-mcp
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,6 @@
+# DOMAIN comes from .env, for example fitbit.example.com.
+# Caddy gets a Let's Encrypt certificate for it on first start.
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy fitbit-mcp:8080
+}
