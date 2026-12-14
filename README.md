@@ -122,6 +122,8 @@ What you need: a domain or subdomain you control, ports 80 and 443 free on the V
    ```
    The first start takes a minute while Caddy gets the certificate. If it fails, the Caddy logs say why (usually DNS not pointing to the VPS yet, or port 80 blocked).
 
+**Already running Traefik?** (For example Hostinger's Traefik template in the Docker Manager.) Skip Caddy and use `docker-compose.traefik.yml`: it joins the `traefik-proxy` network and sets the Traefik labels, so Traefik routes `DOMAIN` to the app and gets the certificate. Skip step 3, then run `docker compose -f docker-compose.traefik.yml up -d --build`. Check that the network, entrypoint (`websecure`) and cert resolver (`letsencrypt`) names match your Traefik setup. See https://www.hostinger.com/support/connecting-multiple-docker-compose-projects-using-traefik-in-hostinger-docker-manager/
+
 Updating later: copy the new files over, then `docker compose up -d --build`. Both containers restart by themselves after a reboot.
 
 The logs record only method, path, status and timing, never tokens or health data.
@@ -165,3 +167,4 @@ For a local sign-in test, use `PUBLIC_URL=http://localhost:8080` and add `http:/
 - `src/tools.ts`: the six tools and how data is shaped.
 - `test/`: fake Google endpoints and tests.
 - `Dockerfile`, `docker-compose.yml`, `Caddyfile`: container build, and the VPS setup with automatic HTTPS.
+- `docker-compose.traefik.yml`: the VPS setup behind an existing Traefik (no Caddy).

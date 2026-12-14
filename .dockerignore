@@ -5,3 +5,4 @@ test
 *.md
 docker-compose.yml
 Caddyfile
+docker-compose.traefik.yml

@@ -1,0 +1,25 @@
+# For a VPS that already runs Traefik (for example Hostinger's Traefik template).
+# No Caddy: Traefik routes DOMAIN to this container and gets the HTTPS certificate.
+# Needs a .env file next to this one (see .env.example), including DOMAIN.
+# Run: docker compose -f docker-compose.traefik.yml up -d --build
+#
+# Check the names below match your Traefik setup (Hostinger's template uses these):
+#   network: traefik-proxy, entrypoint: websecure, cert resolver: letsencrypt
+services:
+  fitbit-mcp:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    networks:
+      - traefik-proxy
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik-proxy
+      - traefik.http.routers.fitbit-mcp.rule=Host(`${DOMAIN:?Set DOMAIN in .env}`)
+      - traefik.http.routers.fitbit-mcp.entrypoints=websecure
+      - traefik.http.routers.fitbit-mcp.tls.certresolver=letsencrypt
+      - traefik.http.services.fitbit-mcp.loadbalancer.server.port=8080
+
+networks:
+  traefik-proxy:
+    external: true
